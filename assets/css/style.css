@@ -297,8 +297,9 @@ ul{list-style:none}
 .variant-opt:hover{border-color:var(--blue)}
 .variant-opt.active{border-color:var(--midnight);background:var(--midnight);color:#fff}
 .variant-opt.disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
-.pdp-actions{display:flex;gap:12px;align-items:stretch;margin-bottom:22px}
-.qty-box{display:flex;align-items:center;border:1.5px solid var(--line-2);border-radius:60px;overflow:hidden;flex-shrink:0}
+.pdp-actions{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+.pdp-actions .btn{height:48px;padding-top:0;padding-bottom:0}
+.qty-box{display:flex;align-items:center;border:1.5px solid var(--line-2);border-radius:60px;overflow:hidden;flex-shrink:0;height:48px}
 .qty-box button{width:44px;height:100%;font-size:19px;color:var(--ink);display:flex;align-items:center;justify-content:center;transition:var(--t)}
 .qty-box button:hover{background:var(--bg-2);color:var(--blue)}
 .qty-box input{width:40px;text-align:center;border:none;background:none;font-weight:800;color:var(--ink);font-size:15px}
