@@ -8,11 +8,12 @@ Rebuilt from an audit of [bluemoonsecretschamber.com](https://bluemoonsecretscha
 - **143 products** across **24 collections** and **26 brands**, all data-driven from `data/products.json` + `data/collections.json`.
 - **Compact product cards** with hover image swap, sale badges, wishlist, quick-add.
 - **Pages:** Home, Shop (with brand/category/price filters, sort, search), Collections, Collection, Brands, Brand, Product detail, Cart, Checkout, Order Confirmation, Track Order, About.
-- **Working cart** — client-side (localStorage), slide-in drawer + full cart page, quantity control, free-shipping progress, PHP totals.
+- **Working cart** — client-side (localStorage), slide-in drawer + full cart page, quantity control, free-shipping progress, SGD totals, working discount codes (`BLUEMOON10`, `WELCOME5`).
 - **Demo checkout** — places a real order object and clears the cart.
 - **Order-tracking chatbot ("Luna")** — floating assistant that tracks orders placed on the site with a live status timeline (Placed → Confirmed → Packed → Shipped → Delivered), framed as synced with Shopify. Also answers shipping / payment / returns / brand FAQs.
 - **Social buttons** — Facebook, Instagram, TikTok, Twitter/X, Pinterest, WhatsApp.
-- **Prices** converted from the source store's SGD base to **PHP** (matching the reference site's PHP cart).
+- **Prices** in **SGD** — the source store's native base currency (Bluemoon Secrets Chamber Pte Ltd, Singapore).
+- **Real logos** captured from the reference site: Bluemoon wordmark (header/footer), payment banner (HitPay/PayNow/GrabPay/PayPal…), marketplace logos (Lazada, Shopee, Qoo10), HAIR+ and BHK's brand art.
 - Responsive, theme-consistent, distinctive typography (**Bricolage Grotesque** + **Manrope**).
 
 ## Tech

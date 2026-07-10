@@ -7,12 +7,12 @@
 
 /* ---------------- Config ---------------- */
 const CONFIG = {
-  name: "Blue Moon Secret's Chamber",
-  short: "Blue Moon",
-  currency: "PHP",
-  symbol: "₱",
-  freeShip: 2500,
-  shipFee: 150,
+  name: "Bluemoon Secrets Chamber",
+  short: "Bluemoon",
+  currency: "SGD",
+  symbol: "S$",
+  freeShip: 60,
+  shipFee: 4.99,
   social: {
     facebook: "https://www.facebook.com/BluemoonSecretsChamber",
     instagram: "https://www.instagram.com/bluemoonsecrets/",
@@ -56,7 +56,7 @@ const I = {
 /* ---------------- Utils ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const money = n => CONFIG.symbol + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => CONFIG.symbol + Number(n).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const param = k => new URLSearchParams(location.search).get(k);
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -80,7 +80,8 @@ async function loadData() {
 }
 
 /* ---------------- Cart storage ---------------- */
-const KEY_CART = 'bm_cart_v1', KEY_ORDERS = 'bm_orders_v1', KEY_WISH = 'bm_wish_v1';
+const KEY_CART = 'bm_cart_v1', KEY_ORDERS = 'bm_orders_v1', KEY_WISH = 'bm_wish_v1', KEY_COUPON = 'bm_coupon_v1';
+const COUPONS = { 'BLUEMOON10': .10, 'WELCOME5': .05 };
 const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
 const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
@@ -89,8 +90,10 @@ const Cart = {
   save() { writeJSON(KEY_CART, this.items); syncChrome(); },
   count() { return this.items.reduce((s, i) => s + i.qty, 0); },
   subtotal() { return this.items.reduce((s, i) => s + i.price * i.qty, 0); },
+  coupon() { const c = localStorage.getItem(KEY_COUPON); return (c && COUPONS[c]) ? c : null; },
+  discount() { const c = this.coupon(); return c ? Math.round(this.subtotal() * COUPONS[c] * 100) / 100 : 0; },
   shipping() { const s = this.subtotal(); return (s === 0 || s >= CONFIG.freeShip) ? 0 : CONFIG.shipFee; },
-  total() { return this.subtotal() + this.shipping(); },
+  total() { return Math.max(0, Math.round((this.subtotal() - this.discount() + this.shipping()) * 100) / 100); },
   add(handle, variantId, qty = 1) {
     const p = DATA.byHandle[handle]; if (!p) return;
     const v = (p.variants.find(x => String(x.id) === String(variantId)) || p.variants[0]);
@@ -122,7 +125,7 @@ const Orders = {
     const o = {
       id, createdAt: Date.now(),
       items: Cart.items.map(i => ({ ...i })),
-      subtotal: Cart.subtotal(), shipping: Cart.shipping(), total: Cart.total(),
+      subtotal: Cart.subtotal(), discount: Cart.discount(), coupon: Cart.coupon(), shipping: Cart.shipping(), total: Cart.total(),
       customer: details
     };
     const a = this.all(); a.push(o); writeJSON(KEY_ORDERS, a);
@@ -157,16 +160,15 @@ function renderHeader() {
   const nav = [['index.html', 'Home', 'home'], ['shop.html', 'Shop', 'shop'], ['collections.html', 'Collections', 'collections'], ['brands.html', 'Brands', 'brands'], ['about.html', 'About', 'about']];
   const el = document.createElement('div');
   el.innerHTML = `
-  <div class="announce">✨ Free islandwide shipping over <b>${money(CONFIG.freeShip)}</b> &nbsp;•&nbsp; Authentic BHK's & UNIQMAN — Singapore Distributor &nbsp;•&nbsp; Ship to 🇵🇭 PH</div>
+  <div class="announce">✨ Free shipping over <b>${money(CONFIG.freeShip)}</b><span class="an-more"> &nbsp;•&nbsp; Authentic BHK's & UNIQMAN — Official Singapore Distributor &nbsp;•&nbsp; 🇸🇬 Ships worldwide</span></div>
   <header class="header"><div class="container"><nav class="nav">
-    <a href="${b}index.html" class="brand">${brandMark(38)}<span class="brand-txt"><span class="brand-name">Blue Moon</span><span class="brand-sub">Secret's Chamber</span></span></a>
+    <a href="${b}index.html" class="brand" aria-label="${CONFIG.name} — home"><img class="brand-logo" src="${b}assets/img/logo.png" alt="${CONFIG.name}"></a>
     <div class="nav-links">
       ${nav.map(([h, t, p]) => `<a href="${b}${h}" class="${page === p ? 'active' : ''}">${t}</a>`).join('')}
     </div>
     <div class="nav-search"><form onsubmit="return BM.doSearch(event)">${I.search}<input type="search" id="navSearch" placeholder="Search 143 products, brands…" aria-label="Search"></form></div>
     <div class="nav-right">
       <button class="icon-btn menu-toggle" onclick="BM.toggleMobile(true)" aria-label="Menu">${I.menu}</button>
-      <a href="${b}shop.html" class="icon-btn only-desktop" aria-label="Search" style="display:none">${I.search}</a>
       <button class="icon-btn" onclick="BM.openCart()" aria-label="Cart">${I.cart}<span class="cart-count" id="cartCount">0</span></button>
     </div>
   </nav></div></header>`;
@@ -190,8 +192,8 @@ function renderFooter() {
   el.innerHTML = `<div class="container">
     <div class="footer-grid">
       <div class="footer-about">
-        <a href="${b}index.html" class="brand">${brandMark(40)}<span class="brand-txt"><span class="brand-name">Blue Moon</span><span class="brand-sub">Secret's Chamber</span></span></a>
-        <p>Your trusted chamber for authentic beauty, health & wellness supplements. Official Singapore distributor of BHK's & UNIQMAN, shipping quality you can feel across the region.</p>
+        <a href="${b}index.html" class="footer-logo"><img src="${b}assets/img/logo.png" alt="${CONFIG.name}"></a>
+        <p>Your Secrets To Beautiful Healthy Youthful Living. Official Singapore distributor of BHK's & UNIQMAN — authentic beauty, health & wellness supplements, shipped worldwide from Singapore.</p>
         <div class="footer-social">
           <a href="${s.facebook}" target="_blank" rel="noopener" aria-label="Facebook">${I.fb}</a>
           <a href="${s.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a>
@@ -211,9 +213,15 @@ function renderFooter() {
       <div><h5>Support</h5><div class="footer-links">
         <a href="${b}track.html">Track Order</a>
         <a href="${b}about.html">About Us</a>
-        <a href="javascript:BM.openChat()">Chat with Luna</a>
+        <a href="#" onclick="BM.openChat();return false">Chat with Luna</a>
         <a href="mailto:${CONFIG.email}">${CONFIG.email}</a>
         <a href="tel:${CONFIG.phone.replace(/\s/g,'')}">${CONFIG.phone}</a>
+        <div style="margin-top:14px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:800">Also on</div>
+        <div class="footer-markets">
+          <a href="https://www.lazada.sg/" target="_blank" rel="noopener" aria-label="Lazada"><img src="${b}assets/img/brands/lazada.jpg" alt="Lazada" loading="lazy"></a>
+          <a href="https://shopee.sg/" target="_blank" rel="noopener" aria-label="Shopee"><img src="${b}assets/img/brands/shopee.jpg" alt="Shopee" loading="lazy"></a>
+          <a href="https://www.qoo10.sg/" target="_blank" rel="noopener" aria-label="Qoo10"><img src="${b}assets/img/brands/qoo10.jpg" alt="Qoo10" loading="lazy"></a>
+        </div>
       </div></div>
       <div><h5>Join the Circle</h5>
         <p style="font-size:13.5px;line-height:1.7">Get moonlit offers, restock alerts & wellness tips.</p>
@@ -224,10 +232,8 @@ function renderFooter() {
       </div>
     </div>
     <div class="footer-bottom">
-      <div>© ${new Date().getFullYear()} ${CONFIG.name}. All rights reserved. Built by TechNext.</div>
-      <div class="footer-pay">
-        <span class="pay-badge">VISA</span><span class="pay-badge">MASTERCARD</span><span class="pay-badge">GCASH</span><span class="pay-badge">PAYMAYA</span><span class="pay-badge">COD</span>
-      </div>
+      <div>© ${new Date().getFullYear()} ${CONFIG.name} Pte Ltd. All rights reserved. Built by TechNext.</div>
+      <div class="footer-pay"><img class="footer-paybanner" src="${b}assets/img/payment-banner.jpg" alt="Accepted payments: HitPay, PayPal, PayNow, Visa, GrabPay, Mastercard, WeChat Pay, Apple Pay, Google Pay, Alipay" loading="lazy"></div>
     </div>
   </div>`;
   document.body.appendChild(el);
@@ -245,12 +251,16 @@ function renderChrome() {
   </aside>
   <div class="mobile-menu" id="mobileMenu">
     <div class="mobile-menu-head">
-      <span class="brand-name" style="font-size:20px">Blue Moon</span>
-      <button class="icon-btn" onclick="BM.toggleMobile(false)">${I.x}</button>
+      <img src="${link('assets/img/logo.png')}" alt="${CONFIG.name}" style="height:30px;width:auto">
+      <button class="icon-btn" onclick="BM.toggleMobile(false)" aria-label="Close menu">${I.x}</button>
     </div>
+    <form class="mobile-search" onsubmit="return BM.doMobileSearch(event)">
+      ${I.search}<input type="search" id="mobileSearch" placeholder="Search products, brands…" aria-label="Search">
+    </form>
     <a href="${link('index.html')}">Home</a><a href="${link('shop.html')}">Shop</a>
     <a href="${link('collections.html')}">Collections</a><a href="${link('brands.html')}">Brands</a>
     <a href="${link('about.html')}">About</a><a href="${link('track.html')}">Track Order</a>
+    <a href="#" onclick="BM.toggleMobile(false);BM.openCart();return false">Cart</a>
   </div>
   <div class="toast-wrap" id="toastWrap"></div>
   ${chatbotHTML()}`;
@@ -276,6 +286,7 @@ function renderDrawer() {
       <div class="fsb-track"><div class="fsb-fill" style="width:${pct}%"></div></div>
     </div>
     <div class="drawer-row"><span>Subtotal</span><span>${money(sub)}</span></div>
+    ${Cart.discount() ? `<div class="drawer-row" style="color:var(--ok)"><span>Discount (${Cart.coupon()})</span><span>−${money(Cart.discount())}</span></div>` : ''}
     <div class="drawer-row"><span>Shipping</span><span>${ship === 0 ? 'FREE' : money(ship)}</span></div>
     <div class="drawer-row total"><span>Total</span><span>${money(Cart.total())}</span></div>
     <a href="${link('checkout.html')}" class="btn btn-gold btn-block btn-lg" style="margin-bottom:9px">Checkout ${I.arrow}</a>
@@ -400,7 +411,7 @@ async function chatHandle(text) {
     return;
   }
   if (/(ship|deliver|how long|arrive|courier)/.test(t)) {
-    await botSay(`🚚 <b>Shipping:</b> Orders are dispatched within 24–48h.<br>• Metro Manila: 1–3 days<br>• Provincial: 3–7 days<br>• <b>FREE</b> shipping over ${money(CONFIG.freeShip)}<br>You’ll get a tracking update here the moment it ships.`, 700);
+    await botSay(`🚚 <b>Shipping:</b> Orders are dispatched from Singapore within 24–48h.<br>• Singapore: 1–3 days<br>• Malaysia & SEA: 5–10 days<br>• Worldwide: 7–14 days<br>• <b>FREE</b> SG shipping over ${money(CONFIG.freeShip)}<br>You’ll get a tracking update here the moment it ships.`, 700);
     setQuick(['Track my order', 'Payment options']);
     return;
   }
@@ -409,9 +420,24 @@ async function chatHandle(text) {
     setQuick(['Talk to a human', 'Track my order']);
     return;
   }
-  if (/(pay|payment|gcash|maya|card|cod|cash)/.test(t)) {
-    await botSay(`💳 We accept <b>Visa, Mastercard, GCash, Maya</b> and <b>Cash on Delivery</b>. All payments are secured & synced through Shopify checkout.`, 650);
+  if (/(pay|payment|paynow|grabpay|paypal|card|alipay|wechat)/.test(t)) {
+    await botSay(`💳 We accept <b>PayNow, Visa, Mastercard, GrabPay, PayPal, Apple Pay, Google Pay, WeChat Pay & Alipay</b> — all secured via HitPay and synced through Shopify checkout. Prices are in <b>SGD</b>.`, 650);
     setQuick(['Track my order', 'Shipping info']);
+    return;
+  }
+  if (/(view full|full details)/.test(t)) {
+    const last = Orders.latest();
+    await botSay(`Here you go — the full timeline with every scan & timestamp: <a href="${link('track.html' + (last ? '?id=' + last.id : ''))}" style="color:var(--blue);font-weight:700">Open order tracking →</a>`, 550);
+    setQuick(['Shipping info', 'Talk to a human']);
+    return;
+  }
+  if (/(continue shopping)/.test(t)) {
+    await botSay(`Happy browsing! 🛍️ <a href="${link('shop.html')}" style="color:var(--blue);font-weight:700">Take me to the shop →</a>`, 450);
+    setQuick(['Track my order', 'Best sellers']);
+    return;
+  }
+  if (/(try again)/.test(t)) {
+    await botSay(`Sure — type your order number below (it looks like <b>BM-123456</b>).`, 450);
     return;
   }
   if (/(brand|bhk|uniqman|funcare|holika|authentic|genuine)/.test(t)) {
@@ -489,6 +515,8 @@ function buildShopFilters() {
   const types = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
   const box = $('#shopFilters'); if (!box) return;
   box.innerHTML = `
+    <div class="filters-head"><h4 style="margin:0;font-size:15px">Filters</h4><button class="icon-btn" onclick="BM.toggleFilters()" aria-label="Close filters">${I.x}</button></div>`;
+  box.innerHTML += `
     <div class="filter-group"><h4>Brand</h4><div class="filter-scroll">
       ${brands.map(v => `<label class="filter-opt"><input type="checkbox" ${shopState.brands.has(v) ? 'checked' : ''} onchange="BM.filter('brand','${v.replace(/'/g,"\\'")}',this.checked)"><span>${esc(v)}</span><span class="fo-count">${brandCounts[v]}</span></label>`).join('')}
     </div></div>
@@ -556,13 +584,14 @@ async function initCollections() {
   fill('#colsGrid', cols.map(collectionCard).join(''));
 }
 
+const BRAND_LOGOS = { "HAIR+": 'assets/img/brands/hairplus-logo.jpg', "BHK's": 'assets/img/brands/bhks-banner.jpg' };
 async function initBrands() {
   const grid = $('#brandsGrid');
   grid.innerHTML = DATA.vendors.map(v => {
     const items = DATA.byVendor[v];
-    const img = items[0].images[0];
+    const img = BRAND_LOGOS[v] || items[0].images[0];
     return `<a href="${link('brand.html?vendor=' + encodeURIComponent(v))}" class="pcard" style="text-decoration:none">
-      <div class="pcard-media"><img src="${link(img)}" alt="${esc(v)}" loading="lazy"></div>
+      <div class="pcard-media"><img src="${link(img)}" alt="${esc(v)}" loading="lazy" style="${BRAND_LOGOS[v] ? 'object-fit:cover;padding:0' : ''}"></div>
       <div class="pcard-body" style="text-align:center;align-items:center">
         <h3 style="font-size:17px;margin-bottom:4px">${esc(v)}</h3>
         <div class="pcard-brand" style="color:var(--muted)">${items.length} product${items.length !== 1 ? 's' : ''}</div>
@@ -614,8 +643,8 @@ async function initProduct() {
       <button class="btn btn-gold btn-block" onclick="BM.pdpAdd(true)" ${!p.available ? 'disabled' : ''} style="margin-bottom:22px">Buy it Now — Fast Checkout</button>
       <div class="pdp-meta">
         <div>${I.check}<span class="k">Authentic</span> 100% genuine — official SG distributor</div>
-        <div>${I.truck}<span class="k">Shipping</span> Free over ${money(CONFIG.freeShip)} • 1–7 days delivery</div>
-        <div>${I.shield}<span class="k">Secure</span> Encrypted checkout • GCash, Maya, COD</div>
+        <div>${I.truck}<span class="k">Shipping</span> Free SG shipping over ${money(CONFIG.freeShip)} • ships worldwide</div>
+        <div>${I.shield}<span class="k">Secure</span> HitPay checkout • PayNow, GrabPay, cards, PayPal</div>
         ${p.type ? `<div>${I.leaf}<span class="k">Category</span> ${esc(p.type)}</div>` : ''}
       </div>
     </div>`;
@@ -636,8 +665,9 @@ async function initCartPage() {
     <div class="cart-summary">
       <h3>Order Summary</h3>
       <div class="summary-row"><span>Subtotal</span><span id="csSub"></span></div>
+      <div class="summary-row" id="csDiscRow" style="color:var(--ok);display:none"><span id="csDiscLabel">Discount</span><span id="csDisc"></span></div>
       <div class="summary-row"><span>Shipping</span><span id="csShip"></span></div>
-      <div class="coupon"><input type="text" placeholder="Discount code"><button class="btn btn-outline btn-sm" onclick="BM.applyCoupon()">Apply</button></div>
+      <div class="coupon"><input type="text" id="couponInput" placeholder="Discount code (try BLUEMOON10)"><button class="btn btn-outline btn-sm" onclick="BM.applyCoupon()">Apply</button></div>
       <div class="summary-row total"><span>Total</span><span id="csTotal"></span></div>
       <a href="${link('checkout.html')}" class="btn btn-gold btn-block btn-lg" style="margin-top:14px">Proceed to Checkout ${I.arrow}</a>
       <a href="${link('shop.html')}" class="btn btn-ghost btn-block" style="margin-top:8px">Continue Shopping</a>
@@ -652,6 +682,12 @@ function renderCartPage() {
   fill('#csSub', money(Cart.subtotal()));
   fill('#csShip', Cart.shipping() === 0 ? 'FREE' : money(Cart.shipping()));
   fill('#csTotal', money(Cart.total()));
+  const dr = $('#csDiscRow');
+  if (dr) {
+    const d = Cart.discount();
+    dr.style.display = d ? 'flex' : 'none';
+    if (d) { fill('#csDiscLabel', `Discount (${Cart.coupon()})`); fill('#csDisc', '−' + money(d)); }
+  }
 }
 
 async function initCheckout() {
@@ -661,7 +697,7 @@ async function initCheckout() {
     <form id="coForm" onsubmit="return BM.placeOrder(event)">
       <div class="form-card"><h3><span class="step">1</span> Contact</h3>
         <div class="field full"><label>Email address</label><input type="email" name="email" required placeholder="you@email.com"></div>
-        <div class="field full"><label>Phone</label><input type="tel" name="phone" required placeholder="+63 9XX XXX XXXX"></div>
+        <div class="field full"><label>Phone</label><input type="tel" name="phone" required placeholder="+65 9XXX XXXX"></div>
       </div>
       <div class="form-card"><h3><span class="step">2</span> Shipping Address</h3>
         <div class="form-grid">
@@ -674,9 +710,11 @@ async function initCheckout() {
         </div>
       </div>
       <div class="form-card"><h3><span class="step">3</span> Payment</h3>
-        <label class="pay-opt active"><input type="radio" name="pay" value="COD" checked><div><div class="po-title">Cash on Delivery</div><div class="po-sub">Pay when your parcel arrives</div></div></label>
-        <label class="pay-opt"><input type="radio" name="pay" value="GCash"><div><div class="po-title">GCash / Maya</div><div class="po-sub">Pay securely via e-wallet</div></div></label>
-        <label class="pay-opt"><input type="radio" name="pay" value="Card"><div><div class="po-title">Credit / Debit Card</div><div class="po-sub">Visa, Mastercard — encrypted</div></div></label>
+        <label class="pay-opt active"><input type="radio" name="pay" value="PayNow" checked><div><div class="po-title">PayNow</div><div class="po-sub">Scan QR — instant, no fees (SG)</div></div></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="Card"><div><div class="po-title">Credit / Debit Card</div><div class="po-sub">Visa, Mastercard, Amex — via HitPay</div></div></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="GrabPay"><div><div class="po-title">GrabPay / Apple Pay / Google Pay</div><div class="po-sub">Pay securely via e-wallet</div></div></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="PayPal"><div><div class="po-title">PayPal</div><div class="po-sub">No PayPal account needed</div></div></label>
+        <img src="${link('assets/img/payment-banner.jpg')}" alt="Accepted payment methods" style="width:100%;border-radius:10px;margin-top:6px" loading="lazy">
       </div>
       <button class="btn btn-gold btn-block btn-lg" type="submit">Place Order • ${money(Cart.total())}</button>
       <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">This is a demo store — no real payment is processed.</p>
@@ -685,6 +723,7 @@ async function initCheckout() {
       <h3>Your Order</h3>
       <div id="coItems"></div>
       <div class="summary-row" style="margin-top:14px"><span>Subtotal</span><span>${money(Cart.subtotal())}</span></div>
+      ${Cart.discount() ? `<div class="summary-row" style="color:var(--ok)"><span>Discount (${Cart.coupon()})</span><span>−${money(Cart.discount())}</span></div>` : ''}
       <div class="summary-row"><span>Shipping</span><span>${Cart.shipping() === 0 ? 'FREE' : money(Cart.shipping())}</span></div>
       <div class="summary-row total"><span>Total</span><span>${money(Cart.total())}</span></div>
     </div>`;
@@ -786,12 +825,24 @@ window.BM = {
   pickVariant(i, btn) { pdpState.variant = pdpState.product.variants[i]; $$('.variant-opt').forEach(b => b.classList.remove('active')); btn.classList.add('active'); const p = pdpState.product; const v = pdpState.variant; $('#pdpPrice').textContent = money(v.price); },
   pdpQty(d) { const el = $('#pdpQty'); el.value = Math.max(1, (+el.value || 1) + d); },
   pdpAdd(buyNow) { Cart.add(pdpState.product.handle, pdpState.variant.id, +$('#pdpQty').value || 1); buyNow ? location.href = link('checkout.html') : this.openCart(); },
-  applyCoupon() { toast('Invalid or expired code'); },
+  applyCoupon() {
+    const inp = $('#couponInput'); const code = (inp ? inp.value : '').trim().toUpperCase();
+    if (COUPONS[code]) {
+      localStorage.setItem(KEY_COUPON, code);
+      toast(I.check + ` Code ${code} applied — ${Math.round(COUPONS[code] * 100)}% off!`);
+    } else {
+      localStorage.removeItem(KEY_COUPON);
+      toast('Invalid or expired code');
+    }
+    renderCartPage(); renderDrawer();
+  },
+  doMobileSearch(e) { e.preventDefault(); const v = $('#mobileSearch').value.trim(); this.toggleMobile(false); location.href = link('shop.html') + (v ? '?q=' + encodeURIComponent(v) : ''); return false; },
   placeOrder(e) {
     e.preventDefault();
     const f = e.target; const d = Object.fromEntries(new FormData(f).entries());
     const o = Orders.create(d);
     Cart.clear();
+    localStorage.removeItem(KEY_COUPON);
     location.href = link('order-confirmation.html?id=' + o.id);
     return false;
   },
