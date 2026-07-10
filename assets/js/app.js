@@ -781,7 +781,7 @@ async function initConfirm() {
   if (!o) { wrap.innerHTML = `<div class="empty">${I.box}<h3>No order found</h3><a href="${link('shop.html')}" class="btn btn-primary" style="margin-top:16px">Shop Now</a></div>`; return; }
   wrap.innerHTML = `
     <div style="text-align:center;max-width:560px;margin:0 auto 34px">
-      <div style="width:76px;height:76px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 12px 30px rgba(47,158,111,.4)"><span style="width:38px;height:38px">${I.check}</span></div>
+      <div style="width:76px;height:76px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 12px 30px rgba(47,158,111,.4)"><span class="confirm-check">${I.check}</span></div>
       <h1 style="font-size:32px;margin-bottom:10px">Thank you${o.customer && o.customer.fname ? ', ' + esc(o.customer.fname) : ''}! 🌙</h1>
       <p style="color:var(--body);font-size:16px">Your order <b>${o.id}</b> is confirmed and synced to our Shopify store. A confirmation email is on its way to <b>${esc(o.customer ? o.customer.email : '')}</b>.</p>
     </div>
