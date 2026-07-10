@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop All Products | Blue Moon Secret's Chamber</title>
+<meta name="description" content="Browse all 143 authentic beauty, health & wellness products. Filter by brand, category and price. BHK's, UNIQMAN, Funcare, Holika Holika and more.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> Shop</div>
+    <h1>All Products</h1>
+    <p>The full Chamber — 143 authentic wellness & beauty essentials, ready to ship.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="shop-wrap">
+      <aside class="filters"><div id="shopFilters"></div></aside>
+      <div class="shop-main">
+        <div class="shop-toolbar">
+          <button class="btn btn-outline btn-sm filter-toggle" onclick="BM.toggleFilters()">⚙ Filters</button>
+          <div class="shop-count" id="shopCount">Loading…</div>
+          <div class="shop-sort"><label style="font-size:13px;color:var(--muted)">Sort</label>
+            <select id="sortSelect" onchange="BM.setSort(this.value)">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name">Name A–Z</option>
+              <option value="sale">On Sale</option>
+              <option value="new">Newest</option>
+            </select>
+          </div>
+        </div>
+        <div class="active-filters" id="activeFilters"></div>
+        <div class="prod-grid" id="shopGrid"></div>
+        <div style="text-align:center;margin-top:36px"><button class="btn btn-primary" id="loadMore" onclick="BM.loadMore()" style="display:none">Load more products</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
